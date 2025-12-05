@@ -1,0 +1,49 @@
+{
+  "name": "trading-point",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered sustainable investment analysis platform for young investors",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:start-all": "docker compose -f infra/docker/docker-compose.simple.yml up -d && concurrently --names \"FRONTEND,BACKEND,ML\" --prefix-colors \"cyan,green,magenta\" \"cd apps/web && npm run dev\" \"docker logs -f trading-point-backend 2>&1\" \"docker logs -f trading-point-ml 2>&1\"",
+    "dev:stop-all": "docker compose -f infra/docker/docker-compose.simple.yml stop && echo '' && echo '✅ All services stopped (Docker + Frontend)!'",
+    "dev:start-alt": "bash scripts/start-docker-only.sh",
+    "dev:stop-alt": "bash scripts/stop-docker-only.sh",
+    "dev:logs-split": "powershell -ExecutionPolicy Bypass -File scripts/logs-split.ps1",
+    "dev:logs-split-bash": "bash scripts/logs-split.sh",
+    "dev:status": "docker ps -a --format \"table {{.Names}}\\t{{.Status}}\\t{{.Ports}}\"",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "docker:up": "docker compose -f infra/docker/docker-compose.simple.yml up -d",
+    "docker:down": "docker compose -f infra/docker/docker-compose.simple.yml down",
+    "docker:stop": "docker compose -f infra/docker/docker-compose.simple.yml stop",
+    "docker:restart": "docker compose -f infra/docker/docker-compose.simple.yml restart",
+    "docker:clean": "docker compose -f infra/docker/docker-compose.simple.yml down -v",
+    "docker:logs": "docker compose -f infra/docker/docker-compose.simple.yml logs -f",
+    "docker:logs:backend": "docker logs -f trading-point-backend",
+    "docker:logs:ml": "docker logs -f trading-point-ml",
+    "docker:logs:db": "docker logs -f trading-point-postgres",
+    "db:migrate": "bash scripts/run-migrations.sh",
+    "db:reset": "docker compose -f infra/docker/docker-compose.simple.yml down -v && docker compose -f infra/docker/docker-compose.simple.yml up -d postgres && timeout 5 && bash scripts/run-migrations.sh",
+    "setup": "npm install && echo '' && echo '✅ Node dependencies installed!' && echo '' && echo '📝 Next steps:' && echo '  1. Copy environment file: cp infra/docker/.env.example infra/docker/.env' && echo '  2. Edit infra/docker/.env and add your FINNHUB_API_KEY' && echo '  3. Start everything: npm run dev:start-all'"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.1.0",
+    "turbo": "^1.11.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "packageManager": "npm@10.2.0"
+}
